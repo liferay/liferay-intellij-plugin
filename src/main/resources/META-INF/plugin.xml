@@ -29,6 +29,11 @@
 	<![CDATA[
 	<p>See all changes: https://github.com/liferay/liferay-intellij-plugin/commits/</p>
 
+	<h3>3.1.2</h3>
+	<ul>
+		<li>LPD-122517 IntelliJ plugin starts Gradle daemons when a project that is not a Liferay workspace opens</li>
+	</ul>
+
 	<h3>3.1.1</h3>
 	<ul>
 		<li>LPD-80819 IntelliJ Plugin startup error for LiferayWebFacetPostStartupActivity</li>
