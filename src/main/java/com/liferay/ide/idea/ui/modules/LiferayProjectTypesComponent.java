@@ -308,57 +308,57 @@ public class LiferayProjectTypesComponent extends JPanel {
 
 					String entryName = entry.getName();
 
-					if (entryName.endsWith(".jar") && entryName.startsWith("com.liferay.project.templates.")) {
-						try (InputStream in = zipFile.getInputStream(entry)) {
-							Path tempDirectory = Files.createTempDirectory("template-directory-for-blade");
+					if (!entryName.endsWith(".jar") || !entryName.startsWith("com.liferay.project.templates.")) {
+						continue;
+					}
 
-							File stateFile = tempDirectory.toFile();
+					try (InputStream in = zipFile.getInputStream(entry)) {
+						Path tempDirectory = Files.createTempDirectory("template-directory-for-blade");
 
-							File tempFile = new File(stateFile, entryName);
+						File stateFile = tempDirectory.toFile();
 
-							FileUtil.writeFile(tempFile, in);
+						File tempFile = new File(stateFile, entryName);
 
-							try (ZipFile tempZipFile = new ZipFile(tempFile)) {
-								Enumeration<? extends ZipEntry> tempEntries = tempZipFile.entries();
+						FileUtil.writeFile(tempFile, in);
 
-								while (tempEntries.hasMoreElements()) {
-									ZipEntry tempEntry = tempEntries.nextElement();
+						try (ZipFile tempZipFile = new ZipFile(tempFile)) {
+							Enumeration<? extends ZipEntry> tempEntries = tempZipFile.entries();
 
-									String tempEntryName = tempEntry.getName();
+							while (tempEntries.hasMoreElements()) {
+								ZipEntry tempEntry = tempEntries.nextElement();
 
-									if (tempEntryName.equals("META-INF/MANIFEST.MF")) {
-										try (InputStream manifestInput = tempZipFile.getInputStream(tempEntry)) {
-											List<String> lines = IOUtils.readLines(
-												manifestInput, Charset.defaultCharset());
+								String tempEntryName = tempEntry.getName();
 
-											for (String line : lines) {
-												String liferayVersionString = "Liferay-Versions:";
+								if (tempEntryName.equals("META-INF/MANIFEST.MF")) {
+									try (InputStream manifestInput = tempZipFile.getInputStream(tempEntry)) {
+										List<String> lines = IOUtils.readLines(manifestInput, Charset.defaultCharset());
 
-												if (line.startsWith(liferayVersionString)) {
-													String versionRangeValue = line.substring(
-														liferayVersionString.length());
+										for (String line : lines) {
+											String liferayVersionString = "Liferay-Versions:";
 
-													String projectTemplateName = entryName.substring(
-														"com.liferay.project.templates.".length(),
-														entryName.indexOf("-"));
+											if (line.startsWith(liferayVersionString)) {
+												String versionRangeValue = line.substring(
+													liferayVersionString.length());
 
-													_projectTemplateVersionRangeMap.put(
-														projectTemplateName, new VersionRange(versionRangeValue));
+												String projectTemplateName = entryName.substring(
+													"com.liferay.project.templates.".length(), entryName.indexOf("-"));
 
-													break;
-												}
+												_projectTemplateVersionRangeMap.put(
+													projectTemplateName, new VersionRange(versionRangeValue));
+
+												break;
 											}
 										}
-
-										break;
 									}
+
+									break;
 								}
 							}
-
-							tempFile.delete();
-
-							stateFile.delete();
 						}
+
+						tempFile.delete();
+
+						stateFile.delete();
 					}
 				}
 			}

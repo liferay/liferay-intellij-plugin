@@ -45,6 +45,24 @@ public class JavaUtil {
 		return null;
 	}
 
+	public static String getManifestPropFromFolderJars(File location, String mainFolder, String property) {
+		File f = new File(location, mainFolder);
+
+		if (f.exists()) {
+			File[] children = f.listFiles();
+
+			for (File child : children) {
+				String childrenName = child.getName();
+
+				if (childrenName.endsWith(EXT_JAR)) {
+					return getJarProperty(child, property);
+				}
+			}
+		}
+
+		return null;
+	}
+
 	public static String getManifestProperty(File manifestFile, String propertyName) {
 		try {
 			String contents = CoreUtil.readStreamToString(Files.newInputStream(manifestFile.toPath()));
@@ -60,24 +78,6 @@ public class JavaUtil {
 			}
 		}
 		catch (IOException ioException) {
-		}
-
-		return null;
-	}
-
-	public static String getManifestPropFromFolderJars(File location, String mainFolder, String property) {
-		File f = new File(location, mainFolder);
-
-		if (f.exists()) {
-			File[] children = f.listFiles();
-
-			for (File child : children) {
-				String childrenName = child.getName();
-
-				if (childrenName.endsWith(EXT_JAR)) {
-					return getJarProperty(child, property);
-				}
-			}
 		}
 
 		return null;

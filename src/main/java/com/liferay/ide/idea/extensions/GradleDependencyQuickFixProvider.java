@@ -131,38 +131,42 @@ public class GradleDependencyQuickFixProvider extends UnresolvedReferenceQuickFi
 			}
 
 			for (OrderEntry orderEntry : projectFileIndex.getOrderEntriesForFile(virtualFile)) {
-				if (orderEntry instanceof LibraryOrderEntry) {
-					final LibraryOrderEntry libraryOrderEntry = (LibraryOrderEntry)orderEntry;
-
-					final Library library = libraryOrderEntry.getLibrary();
-
-					if (library == null) {
-						continue;
-					}
-
-					VirtualFile[] virutalFiles = library.getFiles(OrderRootType.CLASSES);
-
-					if (virutalFiles.length == 0) {
-						continue;
-					}
-
-					final VirtualFile jarVirtualFile = virutalFiles[0];
-
-					if ((jarVirtualFile == null) || !librariesToAdd.add(library)) {
-						continue;
-					}
-					else if (libraryOrderEntry.isModuleLevel() && !librariesToAdd.add(jarVirtualFile)) {
-						continue;
-					}
-
-					String libraryName = library.getName();
-
-					if ((libraryName != null) && libraryName.startsWith(GRADLE_LIBRARY_PREFIX)) {
-						IntentionAction intentionAction = new GradleDependencyQuickFix(currentModule, library);
-
-						quickFixActionRegistrar.register(intentionAction);
-					}
+				if (!(orderEntry instanceof LibraryOrderEntry)) {
+					continue;
 				}
+
+				final LibraryOrderEntry libraryOrderEntry = (LibraryOrderEntry)orderEntry;
+
+				final Library library = libraryOrderEntry.getLibrary();
+
+				if (library == null) {
+					continue;
+				}
+
+				VirtualFile[] virutalFiles = library.getFiles(OrderRootType.CLASSES);
+
+				if (virutalFiles.length == 0) {
+					continue;
+				}
+
+				final VirtualFile jarVirtualFile = virutalFiles[0];
+
+				if ((jarVirtualFile == null) || !librariesToAdd.add(library)) {
+					continue;
+				}
+				else if (libraryOrderEntry.isModuleLevel() && !librariesToAdd.add(jarVirtualFile)) {
+					continue;
+				}
+
+				String libraryName = library.getName();
+
+				if ((libraryName == null) || !libraryName.startsWith(GRADLE_LIBRARY_PREFIX)) {
+					continue;
+				}
+
+				IntentionAction intentionAction = new GradleDependencyQuickFix(currentModule, library);
+
+				quickFixActionRegistrar.register(intentionAction);
 			}
 		}
 	}
@@ -176,11 +180,13 @@ public class GradleDependencyQuickFixProvider extends UnresolvedReferenceQuickFi
 		for (PsiClass psiClass : psiClasses) {
 			PsiFile containingFile = psiClass.getContainingFile();
 
-			if ((containingFile != null) &&
-				(dependencyValidationManager.getViolatorDependencyRule(fromPsiFile, containingFile) == null)) {
+			if ((containingFile == null) ||
+				(dependencyValidationManager.getViolatorDependencyRule(fromPsiFile, containingFile) != null)) {
 
-				resultPsiClasses.add(psiClass);
+				continue;
 			}
+
+			resultPsiClasses.add(psiClass);
 		}
 
 		return resultPsiClasses;

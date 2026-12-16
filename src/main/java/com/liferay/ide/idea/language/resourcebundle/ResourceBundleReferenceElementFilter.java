@@ -57,20 +57,26 @@ public class ResourceBundleReferenceElementFilter implements ElementFilter {
 
 							String key = simpleEntry.getKey();
 
-							if (key.equals(method.getName())) {
-								Integer value = simpleEntry.getValue();
+							if (!key.equals(method.getName())) {
+								continue;
+							}
 
-								if (value.equals(index)) {
-									PsiClass psiClass = (PsiClass)method.getParent();
+							Integer value = simpleEntry.getValue();
 
-									if (psiClass != null) {
-										String entryKey = entry.getKey();
+							if (!value.equals(index)) {
+								continue;
+							}
 
-										if (entryKey.equals(psiClass.getQualifiedName())) {
-											return true;
-										}
-									}
-								}
+							PsiClass psiClass = (PsiClass)method.getParent();
+
+							if (psiClass == null) {
+								continue;
+							}
+
+							String entryKey = entry.getKey();
+
+							if (entryKey.equals(psiClass.getQualifiedName())) {
+								return true;
 							}
 						}
 					}

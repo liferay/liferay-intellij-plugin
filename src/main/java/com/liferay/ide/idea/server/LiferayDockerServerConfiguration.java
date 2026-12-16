@@ -131,15 +131,17 @@ public class LiferayDockerServerConfiguration
 		for (RunConfiguration runConfiguration : configurationList) {
 			ConfigurationType configurationType = runConfiguration.getType();
 
-			if (Objects.equals(LiferayDockerServerConfigurationType.id, configurationType.getId())) {
-				LiferayDockerServerConfiguration configuration = (LiferayDockerServerConfiguration)runConfiguration;
+			if (!Objects.equals(LiferayDockerServerConfigurationType.id, configurationType.getId())) {
+				continue;
+			}
 
-				if (Objects.equals(configuration.getDockerImageId(), _liferayDockerServerConfig.dockerImageId) &&
-					!Objects.equals(configuration.getName(), getName())) {
+			LiferayDockerServerConfiguration configuration = (LiferayDockerServerConfiguration)runConfiguration;
 
-					throw new RuntimeConfigurationException(
-						"Another docker image has the same image id", "Invalid docker image id");
-				}
+			if (Objects.equals(configuration.getDockerImageId(), _liferayDockerServerConfig.dockerImageId) &&
+				!Objects.equals(configuration.getName(), getName())) {
+
+				throw new RuntimeConfigurationException(
+					"Another docker image has the same image id", "Invalid docker image id");
 			}
 		}
 	}
@@ -264,17 +266,19 @@ public class LiferayDockerServerConfiguration
 			for (Module module : warCoreExtProjects) {
 				GradleProject gradleProject = GradleUtil.getGradleProject(module);
 
-				if (Objects.nonNull(gradleProject)) {
-					scriptParameters.append("-x ");
-					scriptParameters.append(gradleProject.getPath());
-					scriptParameters.append(":buildExtInfo");
-					scriptParameters.append(" -x ");
-					scriptParameters.append(gradleProject.getPath());
-					scriptParameters.append(":deploy");
-					scriptParameters.append(" -x ");
-					scriptParameters.append(gradleProject.getPath());
-					scriptParameters.append(":dockerDeploy ");
+				if (gradleProject == null) {
+					continue;
 				}
+
+				scriptParameters.append("-x ");
+				scriptParameters.append(gradleProject.getPath());
+				scriptParameters.append(":buildExtInfo");
+				scriptParameters.append(" -x ");
+				scriptParameters.append(gradleProject.getPath());
+				scriptParameters.append(":deploy");
+				scriptParameters.append(" -x ");
+				scriptParameters.append(gradleProject.getPath());
+				scriptParameters.append(":dockerDeploy ");
 			}
 
 			settings.setScriptParameters(scriptParameters.toString());

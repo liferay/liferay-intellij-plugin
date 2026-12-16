@@ -128,15 +128,19 @@ public class LayeredModulePathFactory {
 		StringBuffer buffer = new StringBuffer();
 
 		do {
-			if (buffer.length() > 0) {
-				String bs = buffer.toString();
-
-				String ref = bs.trim();
-
-				if (ref.length() > 0) {
-					refs.add(ref);
-				}
+			if (buffer.length() == 0) {
+				continue;
 			}
+
+			String bs = buffer.toString();
+
+			String ref = bs.trim();
+
+			if (ref.length() == 0) {
+				continue;
+			}
+
+			refs.add(ref);
 		}
 		while (readLine(is, buffer));
 
@@ -205,23 +209,29 @@ public class LayeredModulePathFactory {
 				loadOverlays(layer, layerFiles);
 			}
 
-			if (validLayers) {
-				foundLayers = true;
-				layeredPath.addAll(layerFiles);
+			if (!validLayers) {
+				continue;
+			}
 
-				// Now add-ons
+			foundLayers = true;
+			layeredPath.addAll(layerFiles);
 
-				File fileDirecory = new File(file, layersConfig._getAddOnsPath());
+			// Now add-ons
 
-				File[] addOns = fileDirecory.listFiles();
+			File fileDirecory = new File(file, layersConfig._getAddOnsPath());
 
-				if (addOns != null) {
-					for (File addOn : addOns) {
-						if (addOn.isDirectory()) {
-							loadOverlays(addOn, layeredPath);
-						}
-					}
+			File[] addOns = fileDirecory.listFiles();
+
+			if (addOns == null) {
+				continue;
+			}
+
+			for (File addOn : addOns) {
+				if (!addOn.isDirectory()) {
+					continue;
 				}
+
+				loadOverlays(addOn, layeredPath);
 			}
 		}
 

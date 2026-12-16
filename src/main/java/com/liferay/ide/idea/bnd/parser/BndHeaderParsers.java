@@ -38,15 +38,19 @@ public class BndHeaderParsers {
 			}
 
 			for (String header : Constants.headers) {
-				if (!containsKey(header)) {
-					put(header, BndHeaderParser.INSTANCE);
+				if (containsKey(header)) {
+					continue;
 				}
+
+				put(header, BndHeaderParser.INSTANCE);
 			}
 
 			for (String option : Constants.options) {
-				if (!containsKey(option)) {
-					put(option, BndHeaderParser.INSTANCE);
+				if (containsKey(option)) {
+					continue;
 				}
+
+				put(option, BndHeaderParser.INSTANCE);
 			}
 		}
 	};

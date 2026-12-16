@@ -46,16 +46,18 @@ public class SwitchConsumerTest {
 		StringBuilder output = new StringBuilder();
 
 		for (String s : _STRINGS) {
-			if (s != null) {
-				if (s.equals("foo")) {
-					output.append("case1 " + s + "\n");
-				}
-				else if (s.equals("bar")) {
-					output.append("case2 " + s + "\n");
-				}
-				else {
-					output.append("default " + s + "\n");
-				}
+			if (s == null) {
+				continue;
+			}
+
+			if (s.equals("foo")) {
+				output.append("case1 " + s + "\n");
+			}
+			else if (s.equals("bar")) {
+				output.append("case2 " + s + "\n");
+			}
+			else {
+				output.append("default " + s + "\n");
 			}
 		}
 

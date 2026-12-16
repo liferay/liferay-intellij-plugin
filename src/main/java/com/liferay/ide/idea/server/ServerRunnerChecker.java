@@ -37,9 +37,11 @@ public interface ServerRunnerChecker {
 		List<String> runConfigurationNames = new ArrayList<>();
 
 		for (RunConfiguration configuration : allConfigurationsList) {
-			if (isLiferayServerRunConfiguration(configuration)) {
-				runConfigurationNames.add(configuration.getName());
+			if (!isLiferayServerRunConfiguration(configuration)) {
+				continue;
 			}
+
+			runConfigurationNames.add(configuration.getName());
 		}
 
 		ExecutionManager executionManager = ExecutionManager.getInstance(environment.getProject());
@@ -47,29 +49,30 @@ public interface ServerRunnerChecker {
 		RunContentManager runContentManager = RunContentManager.getInstance(environment.getProject());
 
 		for (RunContentDescriptor runContentDescriptor : runContentManager.getAllDescriptors()) {
-			if (runConfigurationNames.contains(runContentDescriptor.getDisplayName())) {
-				ProcessHandler processHandler = runContentDescriptor.getProcessHandler();
+			if (!runConfigurationNames.contains(runContentDescriptor.getDisplayName())) {
+				continue;
+			}
 
-				boolean hasRunningServer = Arrays.stream(
-					executionManager.getRunningProcesses()
-				).filter(
-					process -> {
-						if (process.equals(processHandler) && !processHandler.isProcessTerminated() &&
-							!processHandler.isProcessTerminating()) {
+			ProcessHandler processHandler = runContentDescriptor.getProcessHandler();
 
-							return true;
-						}
+			boolean hasRunningServer = Arrays.stream(
+				executionManager.getRunningProcesses()
+			).filter(
+				process -> {
+					if (process.equals(processHandler) && !processHandler.isProcessTerminated() &&
+						!processHandler.isProcessTerminating()) {
 
-						return false;
+						return true;
 					}
-				).findAny(
-				).isPresent();
 
-				if (hasRunningServer) {
-					throw new ExecutionException(
-						MessageFormat.format(
-							"Found another server {0} is running", runContentDescriptor.getDisplayName()));
+					return false;
 				}
+			).findAny(
+			).isPresent();
+
+			if (hasRunningServer) {
+				throw new ExecutionException(
+					MessageFormat.format("Found another server {0} is running", runContentDescriptor.getDisplayName()));
 			}
 		}
 	}

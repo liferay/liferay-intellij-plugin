@@ -27,9 +27,11 @@ public class LiferayServiceXMLExceptionNameInspectionTest extends LightJavaCodeI
 		List<IntentionAction> allQuickFixes = myFixture.getAllQuickFixes();
 
 		for (IntentionAction quickFix : allQuickFixes) {
-			if (Objects.equals(quickFix.getFamilyName(), "Remove Exception suffix")) {
-				myFixture.launchAction(quickFix);
+			if (!Objects.equals(quickFix.getFamilyName(), "Remove Exception suffix")) {
+				continue;
 			}
+
+			myFixture.launchAction(quickFix);
 		}
 
 		myFixture.checkResultByFile("service_fixed.xml");

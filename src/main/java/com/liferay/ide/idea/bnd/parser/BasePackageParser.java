@@ -37,45 +37,53 @@ public class BasePackageParser extends BndHeaderParser {
 		boolean annotated = false;
 
 		for (BndHeaderValue bndHeaderValue : bndHeader.getBndHeaderValues()) {
-			if (bndHeaderValue instanceof Clause) {
-				Clause clause = (Clause)bndHeaderValue;
-
-				BndHeaderValuePart bndHeaderValuePart = clause.getValue();
-
-				if (bndHeaderValuePart != null) {
-					String packageName = bndHeaderValuePart.getUnwrappedText();
-
-					packageName = StringUtil.trimEnd(packageName, ".*");
-
-					if (StringUtil.isEmptyOrSpaces(packageName)) {
-						LiferayAnnotationUtil.createAnnotation(
-							annotationHolder, HighlightSeverity.ERROR, "Invalid reference",
-							bndHeaderValuePart.getHighlightingRange());
-
-						annotated = true;
-
-						continue;
-					}
-
-					packageName = packageName.trim();
-
-					if (packageName.charAt(0) == '!') {
-						packageName = packageName.substring(1);
-					}
-
-					if (!packageName.equals("*")) {
-						PsiDirectory[] psiDirectories = BndPsiUtil.resolvePackage(bndHeader, packageName);
-
-						if (psiDirectories.length == 0) {
-							LiferayAnnotationUtil.createAnnotation(
-								annotationHolder, HighlightSeverity.ERROR,
-								JavaErrorBundle.message("cannot.resolve.package", packageName),
-								bndHeaderValuePart.getHighlightingRange());
-							annotated = true;
-						}
-					}
-				}
+			if (!(bndHeaderValue instanceof Clause)) {
+				continue;
 			}
+
+			Clause clause = (Clause)bndHeaderValue;
+
+			BndHeaderValuePart bndHeaderValuePart = clause.getValue();
+
+			if (bndHeaderValuePart == null) {
+				continue;
+			}
+
+			String packageName = bndHeaderValuePart.getUnwrappedText();
+
+			packageName = StringUtil.trimEnd(packageName, ".*");
+
+			if (StringUtil.isEmptyOrSpaces(packageName)) {
+				LiferayAnnotationUtil.createAnnotation(
+					annotationHolder, HighlightSeverity.ERROR, "Invalid reference",
+					bndHeaderValuePart.getHighlightingRange());
+
+				annotated = true;
+
+				continue;
+			}
+
+			packageName = packageName.trim();
+
+			if (packageName.charAt(0) == '!') {
+				packageName = packageName.substring(1);
+			}
+
+			if (packageName.equals("*")) {
+				continue;
+			}
+
+			PsiDirectory[] psiDirectories = BndPsiUtil.resolvePackage(bndHeader, packageName);
+
+			if (psiDirectories.length != 0) {
+				continue;
+			}
+
+			LiferayAnnotationUtil.createAnnotation(
+				annotationHolder, HighlightSeverity.ERROR,
+				JavaErrorBundle.message("cannot.resolve.package", packageName),
+				bndHeaderValuePart.getHighlightingRange());
+			annotated = true;
 		}
 
 		return annotated;
@@ -90,25 +98,29 @@ public class BasePackageParser extends BndHeaderParser {
 			List<String> packages = new ArrayList<>();
 
 			for (BndHeaderValue bndHeaderValue : bndHeaderValues) {
-				if (bndHeaderValue instanceof Clause) {
-					Clause clause = (Clause)bndHeaderValue;
-
-					BndHeaderValuePart bndHeaderValuePart = clause.getValue();
-
-					if (bndHeaderValuePart != null) {
-						String packageName = bndHeaderValuePart.getText();
-
-						packageName = packageName.replaceAll("\\s+", "");
-
-						packageName = packageName.trim();
-
-						if (packageName.charAt(0) == '!') {
-							packageName = packageName.substring(1);
-						}
-
-						packages.add(packageName);
-					}
+				if (!(bndHeaderValue instanceof Clause)) {
+					continue;
 				}
+
+				Clause clause = (Clause)bndHeaderValue;
+
+				BndHeaderValuePart bndHeaderValuePart = clause.getValue();
+
+				if (bndHeaderValuePart == null) {
+					continue;
+				}
+
+				String packageName = bndHeaderValuePart.getText();
+
+				packageName = packageName.replaceAll("\\s+", "");
+
+				packageName = packageName.trim();
+
+				if (packageName.charAt(0) == '!') {
+					packageName = packageName.substring(1);
+				}
+
+				packages.add(packageName);
 			}
 
 			return packages;

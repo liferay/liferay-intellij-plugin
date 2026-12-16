@@ -244,9 +244,11 @@ public class LiferayWorkspaceSupport {
 		for (VirtualFile extVirtualFile : extDirVirtualFiles) {
 			Module module = ModuleUtil.findModuleForFile(extVirtualFile, project);
 
-			if (isWarCoreExtProject(project, module)) {
-				warCoreExtModules.add(module);
+			if (!isWarCoreExtProject(project, module)) {
+				continue;
 			}
+
+			warCoreExtModules.add(module);
 		}
 
 		return warCoreExtModules;

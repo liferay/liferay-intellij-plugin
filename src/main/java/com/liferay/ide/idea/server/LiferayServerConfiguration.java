@@ -117,9 +117,11 @@ public class LiferayServerConfiguration
 			).getAllJdks();
 
 			for (Sdk sdk : allJdks) {
-				if (Objects.equals(sdk.getName(), _alternativeJrePath)) {
-					_alternativeJrePath = sdk.getHomePath();
+				if (!Objects.equals(sdk.getName(), _alternativeJrePath)) {
+					continue;
 				}
+
+				_alternativeJrePath = sdk.getHomePath();
 			}
 		}
 
@@ -533,9 +535,11 @@ public class LiferayServerConfiguration
 		for (Map.Entry<K, V> entry : newMap.entrySet()) {
 			K key = entry.getKey();
 
-			if (!oldMap.containsKey(key)) {
-				oldMap.put(key, entry.getValue());
+			if (oldMap.containsKey(key)) {
+				continue;
 			}
+
+			oldMap.put(key, entry.getValue());
 		}
 
 		oldMap.entrySet(

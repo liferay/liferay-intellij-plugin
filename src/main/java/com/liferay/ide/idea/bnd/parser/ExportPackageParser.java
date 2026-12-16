@@ -51,79 +51,85 @@ public class ExportPackageParser extends BasePackageParser {
 		boolean annotated = false;
 
 		for (BndHeaderValue bndHeaderValue : bndHeader.getBndHeaderValues()) {
-			if (bndHeaderValue instanceof Clause) {
-				Clause clause = (Clause)bndHeaderValue;
+			if (!(bndHeaderValue instanceof Clause)) {
+				continue;
+			}
 
-				Directive usesDirective = clause.getDirective(Constants.USES_DIRECTIVE);
+			Clause clause = (Clause)bndHeaderValue;
 
-				if (usesDirective != null) {
-					BndHeaderValuePart valueElement = usesDirective.getValueElement();
+			Directive usesDirective = clause.getDirective(Constants.USES_DIRECTIVE);
 
-					if (valueElement != null) {
-						String text = StringUtil.trimTrailing(valueElement.getText());
+			if (usesDirective == null) {
+				continue;
+			}
 
-						int start;
+			BndHeaderValuePart valueElement = usesDirective.getValueElement();
 
-						if (StringUtil.startsWithChar(text, '"')) {
-							start = 1;
-						}
-						else {
-							start = 0;
-						}
+			if (valueElement == null) {
+				continue;
+			}
 
-						int length;
+			String text = StringUtil.trimTrailing(valueElement.getText());
 
-						if (StringUtil.endsWithChar(text, '"')) {
-							length = text.length() - 1;
-						}
-						else {
-							length = text.length();
-						}
+			int start;
 
-						int offset = valueElement.getTextOffset();
+			if (StringUtil.startsWithChar(text, '"')) {
+				start = 1;
+			}
+			else {
+				start = 0;
+			}
 
-						while (start < length) {
-							int end = text.indexOf(',', start);
+			int length;
 
-							if (end < 0) {
-								end = length;
-							}
+			if (StringUtil.endsWithChar(text, '"')) {
+				length = text.length() - 1;
+			}
+			else {
+				length = text.length();
+			}
 
-							TextRange textRange = new TextRange(start, end);
+			int offset = valueElement.getTextOffset();
 
-							start = end + 1;
+			while (start < length) {
+				int end = text.indexOf(',', start);
 
-							String packageName = textRange.substring(text);
-
-							packageName = packageName.replaceAll("\\s", "");
-
-							if (StringUtil.isEmptyOrSpaces(packageName)) {
-								LiferayAnnotationUtil.createAnnotation(
-									annotationHolder, HighlightSeverity.ERROR, "Invalid reference",
-									textRange.shiftRight(offset));
-
-								annotated = true;
-
-								continue;
-							}
-
-							PsiDirectory[] psiDirectories = BndPsiUtil.resolvePackage(bndHeader, packageName);
-
-							if (psiDirectories.length == 0) {
-								TextRange textRangeWithoutWhitespaces = BndPsiUtil.adjustTextRangeWithoutWhitespaces(
-									textRange, text);
-
-								TextRange highlightTextRange = textRangeWithoutWhitespaces.shiftRight(offset);
-
-								LiferayAnnotationUtil.createAnnotation(
-									annotationHolder, HighlightSeverity.ERROR,
-									JavaErrorBundle.message("cannot.resolve.package", packageName), highlightTextRange);
-
-								annotated = true;
-							}
-						}
-					}
+				if (end < 0) {
+					end = length;
 				}
+
+				TextRange textRange = new TextRange(start, end);
+
+				start = end + 1;
+
+				String packageName = textRange.substring(text);
+
+				packageName = packageName.replaceAll("\\s", "");
+
+				if (StringUtil.isEmptyOrSpaces(packageName)) {
+					LiferayAnnotationUtil.createAnnotation(
+						annotationHolder, HighlightSeverity.ERROR, "Invalid reference", textRange.shiftRight(offset));
+
+					annotated = true;
+
+					continue;
+				}
+
+				PsiDirectory[] psiDirectories = BndPsiUtil.resolvePackage(bndHeader, packageName);
+
+				if (psiDirectories.length != 0) {
+					continue;
+				}
+
+				TextRange textRangeWithoutWhitespaces = BndPsiUtil.adjustTextRangeWithoutWhitespaces(textRange, text);
+
+				TextRange highlightTextRange = textRangeWithoutWhitespaces.shiftRight(offset);
+
+				LiferayAnnotationUtil.createAnnotation(
+					annotationHolder, HighlightSeverity.ERROR,
+					JavaErrorBundle.message("cannot.resolve.package", packageName), highlightTextRange);
+
+				annotated = true;
 			}
 		}
 
@@ -158,11 +164,13 @@ public class ExportPackageParser extends BasePackageParser {
 			ASTNode[] childNodes = headerValuePartNode.getChildren(_tokenSet);
 
 			for (ASTNode childNode : childNodes) {
-				if (childNode instanceof BndToken) {
-					BndToken bndToken = (BndToken)childNode;
-
-					ContainerUtil.addAll(psiReferences, BndPsiUtil.getPackageReferences(bndToken));
+				if (!(childNode instanceof BndToken)) {
+					continue;
 				}
+
+				BndToken bndToken = (BndToken)childNode;
+
+				ContainerUtil.addAll(psiReferences, BndPsiUtil.getPackageReferences(bndToken));
 			}
 
 			return psiReferences.toArray(new PsiReference[0]);

@@ -111,9 +111,11 @@ public class LiferayXmlFileReferenceContributor extends PsiReferenceContributor 
 		for (VirtualFile sourceRoot : moduleRootManager.getSourceRoots()) {
 			PsiDirectory psiDirectory = psiManager.findDirectory(sourceRoot);
 
-			if (psiDirectory != null) {
-				moduleResourceDirectories.add(psiDirectory);
+			if (psiDirectory == null) {
+				continue;
 			}
+
+			moduleResourceDirectories.add(psiDirectory);
 		}
 
 		return moduleResourceDirectories;

@@ -92,31 +92,35 @@ public class ProjectConfigurationUtil {
 		for (RunConfigurationProducer<?> producer : producers) {
 			ConfigurationType configurationType = producer.getConfigurationType();
 
-			if (Objects.equals(LiferayServerConfigurationType.id, configurationType.getId())) {
-				RunManager runManager = RunManager.getInstance(project);
+			if (!Objects.equals(LiferayServerConfigurationType.id, configurationType.getId())) {
+				continue;
+			}
 
-				RunnerAndConfigurationSettings configurationSettings = runManager.findConfigurationByTypeAndName(
-					configurationType, project.getName() + "-server");
+			RunManager runManager = RunManager.getInstance(project);
 
-				if (configurationSettings == null) {
-					ConfigurationFactory configurationFactory = producer.getConfigurationFactory();
+			RunnerAndConfigurationSettings configurationSettings = runManager.findConfigurationByTypeAndName(
+				configurationType, project.getName() + "-server");
 
-					try {
-						RunnerAndConfigurationSettings newConfigurationSetting = runManager.createConfiguration(
-							project.getName() + "-server", configurationFactory);
+			if (configurationSettings != null) {
+				continue;
+			}
 
-						newConfigurationSetting.setActivateToolWindowBeforeRun(true);
+			ConfigurationFactory configurationFactory = producer.getConfigurationFactory();
 
-						newConfigurationSetting.checkSettings();
+			try {
+				RunnerAndConfigurationSettings newConfigurationSetting = runManager.createConfiguration(
+					project.getName() + "-server", configurationFactory);
 
-						runManager.addConfiguration(newConfigurationSetting);
+				newConfigurationSetting.setActivateToolWindowBeforeRun(true);
 
-						runManager.setSelectedConfiguration(newConfigurationSetting);
-					}
-					catch (Exception exception) {
-						_logger.error(exception);
-					}
-				}
+				newConfigurationSetting.checkSettings();
+
+				runManager.addConfiguration(newConfigurationSetting);
+
+				runManager.setSelectedConfiguration(newConfigurationSetting);
+			}
+			catch (Exception exception) {
+				_logger.error(exception);
 			}
 		}
 	}

@@ -97,9 +97,11 @@ public class BndPsiUtil {
 			for (VirtualFile sourceRoot : sourceRoots) {
 				PsiDirectory psiDirectory = psiManager.findDirectory(sourceRoot);
 
-				if (psiDirectory != null) {
-					psiDirectories.add(psiDirectory);
+				if (psiDirectory == null) {
+					continue;
 				}
+
+				psiDirectories.add(psiDirectory);
 			}
 
 			FileReferenceSet fileReferenceSet = new FileReferenceSet(filePath, psiElement, 0, null, true) {

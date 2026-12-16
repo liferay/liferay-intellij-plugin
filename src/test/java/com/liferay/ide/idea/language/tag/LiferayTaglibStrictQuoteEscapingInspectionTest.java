@@ -39,9 +39,11 @@ public class LiferayTaglibStrictQuoteEscapingInspectionTest extends LightJavaCod
 		List<IntentionAction> allQuickFixeIntentionActions = myFixture.getAllQuickFixes();
 
 		for (IntentionAction quickFixIntentionAction : allQuickFixeIntentionActions) {
-			if (Objects.equals(quickFixIntentionAction.getFamilyName(), "Use single quotes")) {
-				myFixture.launchAction(quickFixIntentionAction);
+			if (!Objects.equals(quickFixIntentionAction.getFamilyName(), "Use single quotes")) {
+				continue;
 			}
+
+			myFixture.launchAction(quickFixIntentionAction);
 		}
 
 		myFixture.checkResultByFile("view_fixed.jsp");

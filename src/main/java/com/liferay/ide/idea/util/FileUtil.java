@@ -162,9 +162,11 @@ public class FileUtil {
 			while ((line = bufferedReader.readLine()) != null) {
 				contents.append(line);
 
-				if (includeNewlines) {
-					contents.append(System.getProperty("line.separator"));
+				if (!includeNewlines) {
+					continue;
 				}
+
+				contents.append(System.getProperty("line.separator"));
 			}
 		}
 		catch (Exception exception) {

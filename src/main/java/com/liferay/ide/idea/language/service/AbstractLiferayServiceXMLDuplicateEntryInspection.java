@@ -127,13 +127,17 @@ public abstract class AbstractLiferayServiceXMLDuplicateEntryInspection extends 
 		List<XmlTag> result = new ArrayList<>();
 
 		for (XmlTag xmlTag : parentTag.getSubTags()) {
-			if (localName.equals(xmlTag.getLocalName())) {
-				XmlAttribute attribute = xmlTag.getAttribute(attributeName);
-
-				if ((attribute != null) && attributeValue.equals(attribute.getValue())) {
-					result.add(xmlTag);
-				}
+			if (!localName.equals(xmlTag.getLocalName())) {
+				continue;
 			}
+
+			XmlAttribute attribute = xmlTag.getAttribute(attributeName);
+
+			if ((attribute == null) || !attributeValue.equals(attribute.getValue())) {
+				continue;
+			}
+
+			result.add(xmlTag);
 		}
 
 		return result;
@@ -143,13 +147,17 @@ public abstract class AbstractLiferayServiceXMLDuplicateEntryInspection extends 
 		List<XmlTag> result = new ArrayList<>();
 
 		for (XmlTag xmlTag : parentTag.getSubTags()) {
-			if (localName.equals(xmlTag.getLocalName())) {
-				XmlTagValue xmlTagValue = xmlTag.getValue();
-
-				if (text.equals(xmlTagValue.getText())) {
-					result.add(xmlTag);
-				}
+			if (!localName.equals(xmlTag.getLocalName())) {
+				continue;
 			}
+
+			XmlTagValue xmlTagValue = xmlTag.getValue();
+
+			if (!text.equals(xmlTagValue.getText())) {
+				continue;
+			}
+
+			result.add(xmlTag);
 		}
 
 		return result;
