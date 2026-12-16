@@ -384,6 +384,10 @@ public class LiferayDockerServerConfiguration
 	}
 
 	private void _initDockerInfo() {
+		if (!LiferayWorkspaceSupport.isValidGradleWorkspaceProject(_project)) {
+			return;
+		}
+
 		Application application = ApplicationManager.getApplication();
 
 		application.invokeLater(
