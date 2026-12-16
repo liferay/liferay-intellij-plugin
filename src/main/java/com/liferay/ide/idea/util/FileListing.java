@@ -28,11 +28,13 @@ public class FileListing {
 		for (File file : filesDirs) {
 			result.add(file);
 
-			if (!file.isFile()) {
-				List<File> deeperList = getFileListing(file);
-
-				result.addAll(deeperList);
+			if (file.isFile()) {
+				continue;
 			}
+
+			List<File> deeperList = getFileListing(file);
+
+			result.addAll(deeperList);
 		}
 
 		return result;

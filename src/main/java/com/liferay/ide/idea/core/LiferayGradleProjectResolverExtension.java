@@ -91,40 +91,43 @@ public class LiferayGradleProjectResolverExtension extends AbstractProjectResolv
 							DomainObjectSet<? extends IdeaDependency> moduleDependencies = ideaModule.getDependencies();
 
 							for (IdeaDependency dependency : moduleDependencies) {
-								if (dependency instanceof IdeaSingleEntryLibraryDependency) {
-									IdeaSingleEntryLibraryDependency ideaDependency =
-										(IdeaSingleEntryLibraryDependency)dependency;
-
-									File jarFile = ideaDependency.getFile();
-
-									String jarName = jarFile.getName();
-
-									if (jarName.endsWith(".jar")) {
-										GradleModuleVersion gradleModuleVersion =
-											ideaDependency.getGradleModuleVersion();
-
-										if (gradleModuleVersion == null) {
-											continue;
-										}
-
-										DefaultExternalLibraryDependency libraryDependency =
-											new DefaultExternalLibraryDependency();
-
-										libraryDependency.setName(gradleModuleVersion.getName());
-
-										libraryDependency.setGroup(gradleModuleVersion.getGroup());
-
-										libraryDependency.setVersion(gradleModuleVersion.getVersion());
-
-										libraryDependency.setFile(jarFile);
-
-										libraryDependency.setSource(ideaDependency.getSource());
-
-										libraryDependency.setExported(ideaDependency.getExported());
-
-										dependencies.add(libraryDependency);
-									}
+								if (!(dependency instanceof IdeaSingleEntryLibraryDependency)) {
+									continue;
 								}
+
+								IdeaSingleEntryLibraryDependency ideaDependency =
+									(IdeaSingleEntryLibraryDependency)dependency;
+
+								File jarFile = ideaDependency.getFile();
+
+								String jarName = jarFile.getName();
+
+								if (!jarName.endsWith(".jar")) {
+									continue;
+								}
+
+								GradleModuleVersion gradleModuleVersion = ideaDependency.getGradleModuleVersion();
+
+								if (gradleModuleVersion == null) {
+									continue;
+								}
+
+								DefaultExternalLibraryDependency libraryDependency =
+									new DefaultExternalLibraryDependency();
+
+								libraryDependency.setName(gradleModuleVersion.getName());
+
+								libraryDependency.setGroup(gradleModuleVersion.getGroup());
+
+								libraryDependency.setVersion(gradleModuleVersion.getVersion());
+
+								libraryDependency.setFile(jarFile);
+
+								libraryDependency.setSource(ideaDependency.getSource());
+
+								libraryDependency.setExported(ideaDependency.getExported());
+
+								dependencies.add(libraryDependency);
 							}
 						}
 

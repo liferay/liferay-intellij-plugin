@@ -58,32 +58,42 @@ public class LiferayServiceJavaImplLineMarkerProvider extends RelatedItemLineMar
 								psiElement.getProject(), "service.xml");
 
 							for (PsiFile psiFile : psiFiles) {
-								if (psiFile instanceof XmlFile) {
-									XmlFile xmlFile = (XmlFile)psiFile;
+								if (!(psiFile instanceof XmlFile)) {
+									continue;
+								}
 
-									if (xmlFile.isValid()) {
-										XmlTag rootXmlTag = xmlFile.getRootTag();
+								XmlFile xmlFile = (XmlFile)psiFile;
 
-										if (rootXmlTag == null) {
-											continue;
-										}
+								if (!xmlFile.isValid()) {
+									continue;
+								}
 
-										if (Objects.equals(rootXmlTag.getLocalName(), "service-builder")) {
-											String packagePath = rootXmlTag.getAttributeValue("package-path");
+								XmlTag rootXmlTag = xmlFile.getRootTag();
 
-											if (targetPackage.equals(packagePath)) {
-												XmlTag[] xmlTags = rootXmlTag.findSubTags("entity");
+								if (rootXmlTag == null) {
+									continue;
+								}
 
-												for (XmlTag xmlTag : xmlTags) {
-													String entityName = xmlTag.getAttributeValue("name");
+								if (!Objects.equals(rootXmlTag.getLocalName(), "service-builder")) {
+									continue;
+								}
 
-													if (targetName.equals(entityName)) {
-														targetPsiElements.add(xmlTag);
-													}
-												}
-											}
-										}
+								String packagePath = rootXmlTag.getAttributeValue("package-path");
+
+								if (!targetPackage.equals(packagePath)) {
+									continue;
+								}
+
+								XmlTag[] xmlTags = rootXmlTag.findSubTags("entity");
+
+								for (XmlTag xmlTag : xmlTags) {
+									String entityName = xmlTag.getAttributeValue("name");
+
+									if (!targetName.equals(entityName)) {
+										continue;
 									}
+
+									targetPsiElements.add(xmlTag);
 								}
 							}
 

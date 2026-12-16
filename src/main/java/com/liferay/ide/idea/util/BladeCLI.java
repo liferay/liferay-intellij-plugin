@@ -260,9 +260,11 @@ public class BladeCLI {
 
 			Matcher matcher = _projectTemplateNamePattern.matcher(name);
 
-			if (matcher.matches()) {
-				templateNames.add(name);
+			if (!matcher.matches()) {
+				continue;
 			}
+
+			templateNames.add(name);
 		}
 
 		return templateNames.toArray(new String[0]);

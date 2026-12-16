@@ -154,22 +154,26 @@ public class ServerUtil {
 			for (String dir : _osgiBundleDirs) {
 				File dirFile = new File(new File(runtime, "osgi"), dir);
 
-				if (dirFile.exists()) {
-					File[] files = dirFile.listFiles(
-						new FilenameFilter() {
+				if (!dirFile.exists()) {
+					continue;
+				}
 
-							@Override
-							public boolean accept(File dir, String name) {
-								return name.matches(".*\\.jar");
-							}
+				File[] files = dirFile.listFiles(
+					new FilenameFilter() {
 
-						});
-
-					if ((files != null) && (files.length > 0)) {
-						for (File file : files) {
-							bundles.add(file.getName());
+						@Override
+						public boolean accept(File dir, String name) {
+							return name.matches(".*\\.jar");
 						}
-					}
+
+					});
+
+				if ((files == null) || (files.length == 0)) {
+					continue;
+				}
+
+				for (File file : files) {
+					bundles.add(file.getName());
 				}
 			}
 		}
@@ -187,9 +191,11 @@ public class ServerUtil {
 
 					String name = entry.getName();
 
-					if (name.endsWith(".jar")) {
-						bundles.add(name);
+					if (!name.endsWith(".jar")) {
+						continue;
 					}
+
+					bundles.add(name);
 				}
 			}
 			catch (IOException ioException) {

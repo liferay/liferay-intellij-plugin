@@ -157,13 +157,15 @@ public class AuiTagAttributeValueCompletionContributor extends CompletionContrib
 				for (Node typeNode : typeNodes) {
 					String type = typeNode.getText();
 
-					if (type.equals("boolean")) {
-						Node attributeName = typeNode.selectSingleNode("../*[name()='name']");
-
-						Node tagName = attributeName.selectSingleNode("../../*[name()='name']");
-
-						booleanAttributes.add(new String[] {uri, tagName.getText(), attributeName.getText()});
+					if (!type.equals("boolean")) {
+						continue;
 					}
+
+					Node attributeName = typeNode.selectSingleNode("../*[name()='name']");
+
+					Node tagName = attributeName.selectSingleNode("../../*[name()='name']");
+
+					booleanAttributes.add(new String[] {uri, tagName.getText(), attributeName.getText()});
 				}
 			}
 			catch (DocumentException documentException) {

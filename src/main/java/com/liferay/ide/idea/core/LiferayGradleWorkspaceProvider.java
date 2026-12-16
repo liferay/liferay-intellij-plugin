@@ -179,13 +179,15 @@ public class LiferayGradleWorkspaceProvider extends AbstractWorkspaceProvider {
 							continue;
 						}
 
-						if (start) {
-							if (StringUtil.equals(line.trim(), "")) {
-								break;
-							}
-
-							list.add(line.trim());
+						if (!start) {
+							continue;
 						}
+
+						if (StringUtil.equals(line.trim(), "")) {
+							break;
+						}
+
+						list.add(line.trim());
 					}
 				}
 				catch (IOException ioException) {

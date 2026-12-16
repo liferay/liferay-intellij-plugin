@@ -68,9 +68,11 @@ public class PortalPropertiesConfigurationLayout extends PropertiesConfiguration
 									index1 = i;
 								}
 
-								if (SORTED_KEYS[i].equals(o2)) {
-									index2 = i;
+								if (!SORTED_KEYS[i].equals(o2)) {
+									continue;
 								}
+
+								index2 = i;
 							}
 
 							if (index1 < index2) {
@@ -88,34 +90,35 @@ public class PortalPropertiesConfigurationLayout extends PropertiesConfiguration
 				for (Iterator it = keyList.iterator(); it.hasNext();) {
 					String key = (String)it.next();
 
-					if (getConfiguration().containsKey(key)) {
-
-						// Output blank lines before property
-
-						for (int i = 0; i < getBlancLinesBefore(key); i++) {
-							writer.writeln(null);
-						}
-
-						// Output the comment
-
-						if (getComment(key) != null) {
-							writer.writeln(getCanonicalComment(key, true));
-						}
-
-						// Output the property and its value
-
-						boolean singleLine = false;
-
-						if ((isForceSingleLine() || isSingleLine(key)) &&
-							!getConfiguration().isDelimiterParsingDisabled()) {
-
-							singleLine = true;
-						}
-
-						boolean wrappedProperty = isWrappedProperty(key);
-
-						writer.writeProperty(key, getConfiguration().getProperty(key), singleLine, wrappedProperty);
+					if (!getConfiguration().containsKey(key)) {
+						continue;
 					}
+
+					// Output blank lines before property
+
+					for (int i = 0; i < getBlancLinesBefore(key); i++) {
+						writer.writeln(null);
+					}
+
+					// Output the comment
+
+					if (getComment(key) != null) {
+						writer.writeln(getCanonicalComment(key, true));
+					}
+
+					// Output the property and its value
+
+					boolean singleLine = false;
+
+					if ((isForceSingleLine() || isSingleLine(key)) &&
+						!getConfiguration().isDelimiterParsingDisabled()) {
+
+						singleLine = true;
+					}
+
+					boolean wrappedProperty = isWrappedProperty(key);
+
+					writer.writeProperty(key, getConfiguration().getProperty(key), singleLine, wrappedProperty);
 				}
 
 				writer.flush();

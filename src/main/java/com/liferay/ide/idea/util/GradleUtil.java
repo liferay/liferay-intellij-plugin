@@ -356,12 +356,14 @@ public class GradleUtil {
 		for (RunContentDescriptor descriptor : allDescriptors) {
 			ProcessHandler processHandler = descriptor.getProcessHandler();
 
-			if (processHandler != null) {
-				boolean processTerminated = processHandler.isProcessTerminated();
+			if (processHandler == null) {
+				continue;
+			}
 
-				if (Objects.equals(project.getName() + " [watch]", descriptor.getDisplayName()) && !processTerminated) {
-					return false;
-				}
+			boolean processTerminated = processHandler.isProcessTerminated();
+
+			if (Objects.equals(project.getName() + " [watch]", descriptor.getDisplayName()) && !processTerminated) {
+				return false;
 			}
 		}
 

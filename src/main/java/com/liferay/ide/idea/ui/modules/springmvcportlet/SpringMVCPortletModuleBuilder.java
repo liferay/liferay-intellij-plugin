@@ -146,6 +146,10 @@ public class SpringMVCPortletModuleBuilder extends ModuleBuilder {
 		_packageName = packageName;
 	}
 
+	public void setViewType(String viewType) {
+		_viewType = viewType;
+	}
+
 	@Override
 	public void setupRootModel(ModifiableRootModel modifiableRootModel) {
 		VirtualFile virtualFile = _createAndGetContentEntry();
@@ -168,10 +172,6 @@ public class SpringMVCPortletModuleBuilder extends ModuleBuilder {
 		}
 
 		_refreshProject(project);
-	}
-
-	public void setViewType(String viewType) {
-		_viewType = viewType;
 	}
 
 	@Override

@@ -207,9 +207,11 @@ public class LiferayEnvironmentVariablesDialog extends DialogWrapper {
 
 								preferredWidth = Math.max(preferredWidth, width);
 
-								if (preferredWidth >= maxWidth) {
-									maxWidth = preferredWidth;
+								if (preferredWidth < maxWidth) {
+									continue;
 								}
+
+								maxWidth = preferredWidth;
 							}
 
 							tableColumn.setMinWidth(maxWidth);

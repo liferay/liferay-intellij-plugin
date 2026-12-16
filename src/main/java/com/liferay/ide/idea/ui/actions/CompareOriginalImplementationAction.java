@@ -198,22 +198,24 @@ public class CompareOriginalImplementationAction extends AnAction {
 
 					String entryCanonicalName = entry.getName();
 
-					if (!entry.isDirectory() &&
-						StringUtil.contains(
+					if (entry.isDirectory() ||
+						!StringUtil.contains(
 							Objects.requireNonNull(selectedFile.getCanonicalPath()), entryCanonicalName)) {
 
-						InputStream in = zipFile.getInputStream(entry);
-
-						final File tempFile = File.createTempFile(selectedFile.getName(), ".tmp");
-
-						tempFile.deleteOnExit();
-
-						try (FileOutputStream out = new FileOutputStream(tempFile)) {
-							IOUtils.copy(in, out);
-						}
-
-						targetFile = VfsUtil.findFileByIoFile(tempFile, true);
+						continue;
 					}
+
+					InputStream in = zipFile.getInputStream(entry);
+
+					final File tempFile = File.createTempFile(selectedFile.getName(), ".tmp");
+
+					tempFile.deleteOnExit();
+
+					try (FileOutputStream out = new FileOutputStream(tempFile)) {
+						IOUtils.copy(in, out);
+					}
+
+					targetFile = VfsUtil.findFileByIoFile(tempFile, true);
 				}
 			}
 			catch (IOException ioException) {

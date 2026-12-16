@@ -190,9 +190,11 @@ public class SpringMvcPortletModuleWizardStep extends ModuleWizardStep {
 				}
 			}
 
-			if (!found) {
-				labelList.add(value);
+			if (found) {
+				continue;
 			}
+
+			labelList.add(value);
 		}
 
 		return labelList.toArray(new String[0]);

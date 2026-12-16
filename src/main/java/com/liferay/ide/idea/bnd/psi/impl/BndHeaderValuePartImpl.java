@@ -80,9 +80,11 @@ public class BndHeaderValuePartImpl extends ASTWrapperPsiElement implements BndH
 		StringBuilder builder = new StringBuilder();
 
 		for (PsiElement element = getFirstChild(); element != null; element = element.getNextSibling()) {
-			if (!_isSpace(element)) {
-				builder.append(element.getText());
+			if (_isSpace(element)) {
+				continue;
 			}
+
+			builder.append(element.getText());
 		}
 
 		return builder.toString(

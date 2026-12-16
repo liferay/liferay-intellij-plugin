@@ -69,9 +69,11 @@ public class ComponentPropertiesCompletionContributor extends CompletionContribu
 						for (String serviceClassName : serviceClassNames) {
 							List<LookupElementBuilder> elements = keywordLookups.get(serviceClassName);
 
-							if (elements != null) {
-								lookups.addAll(elements);
+							if (elements == null) {
+								continue;
 							}
+
+							lookups.addAll(elements);
 						}
 
 						result.addAllElements(lookups);

@@ -39,9 +39,11 @@ public class LiferayTaglibStringConcatInspectionTest extends LightJavaCodeInsigh
 		List<IntentionAction> allQuickFixeIntentionActions = myFixture.getAllQuickFixes();
 
 		for (IntentionAction quickFix : allQuickFixeIntentionActions) {
-			if (Objects.equals(quickFix.getFamilyName(), "Wrap in JSP expression")) {
-				myFixture.launchAction(quickFix);
+			if (!Objects.equals(quickFix.getFamilyName(), "Wrap in JSP expression")) {
+				continue;
 			}
+
+			myFixture.launchAction(quickFix);
 		}
 
 		myFixture.checkResultByFile("view_fixed.jsp");

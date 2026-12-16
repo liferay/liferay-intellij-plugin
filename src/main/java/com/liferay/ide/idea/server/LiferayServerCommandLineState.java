@@ -74,9 +74,11 @@ public class LiferayServerCommandLineState extends BaseJavaApplicationCommandLin
 			).getAllJdks();
 
 			for (Sdk sdk : allJdks) {
-				if (Objects.equals(sdk.getName(), alternativeJre)) {
-					alternativeJre = sdk.getHomePath();
+				if (!Objects.equals(sdk.getName(), alternativeJre)) {
+					continue;
 				}
+
+				alternativeJre = sdk.getHomePath();
 			}
 		}
 

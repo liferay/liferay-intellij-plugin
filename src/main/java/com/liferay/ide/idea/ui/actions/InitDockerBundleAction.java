@@ -57,35 +57,37 @@ public class InitDockerBundleAction extends AbstractLiferayGradleTaskAction {
 		for (RunConfigurationProducer producer : producers) {
 			ConfigurationType configurationType = producer.getConfigurationType();
 
-			if (Objects.equals(LiferayDockerServerConfigurationType.id, configurationType.getId())) {
-				RunManager runManager = RunManager.getInstance(project);
+			if (!Objects.equals(LiferayDockerServerConfigurationType.id, configurationType.getId())) {
+				continue;
+			}
 
-				RunnerAndConfigurationSettings configuration = runManager.findConfigurationByTypeAndName(
-					configurationType, project.getName() + "-docker-server");
+			RunManager runManager = RunManager.getInstance(project);
 
-				if (configuration == null) {
-					List<RunConfiguration> configurationList = runManager.getAllConfigurationsList();
+			RunnerAndConfigurationSettings configuration = runManager.findConfigurationByTypeAndName(
+				configurationType, project.getName() + "-docker-server");
 
-					for (RunConfiguration runConfiguration : configurationList) {
-						ConfigurationType type = runConfiguration.getType();
+			if (configuration == null) {
+				List<RunConfiguration> configurationList = runManager.getAllConfigurationsList();
 
-						if (Objects.equals(LiferayDockerServerConfigurationType.id, type.getId())) {
-							configuration = runManager.findSettings(runConfiguration);
+				for (RunConfiguration runConfiguration : configurationList) {
+					ConfigurationType type = runConfiguration.getType();
 
-							break;
-						}
-					}
+					if (Objects.equals(LiferayDockerServerConfigurationType.id, type.getId())) {
+						configuration = runManager.findSettings(runConfiguration);
 
-					if (configuration == null) {
-						configuration = runManager.createConfiguration(
-							project.getName() + "-docker-server", producer.getConfigurationFactory());
-
-						runManager.addConfiguration(configuration);
+						break;
 					}
 				}
 
-				runManager.setSelectedConfiguration(configuration);
+				if (configuration == null) {
+					configuration = runManager.createConfiguration(
+						project.getName() + "-docker-server", producer.getConfigurationFactory());
+
+					runManager.addConfiguration(configuration);
+				}
 			}
+
+			runManager.setSelectedConfiguration(configuration);
 		}
 	}
 
@@ -185,17 +187,19 @@ public class InitDockerBundleAction extends AbstractLiferayGradleTaskAction {
 			for (Module module : warCoreExtProjects) {
 				GradleProject gradleProject = GradleUtil.getGradleProject(module);
 
-				if (Objects.nonNull(gradleProject)) {
-					scriptParameters.append("-x ");
-					scriptParameters.append(gradleProject.getPath());
-					scriptParameters.append(":buildExtInfo");
-					scriptParameters.append(" -x ");
-					scriptParameters.append(gradleProject.getPath());
-					scriptParameters.append(":deploy");
-					scriptParameters.append(" -x ");
-					scriptParameters.append(gradleProject.getPath());
-					scriptParameters.append(":dockerDeploy ");
+				if (gradleProject == null) {
+					continue;
 				}
+
+				scriptParameters.append("-x ");
+				scriptParameters.append(gradleProject.getPath());
+				scriptParameters.append(":buildExtInfo");
+				scriptParameters.append(" -x ");
+				scriptParameters.append(gradleProject.getPath());
+				scriptParameters.append(":deploy");
+				scriptParameters.append(" -x ");
+				scriptParameters.append(gradleProject.getPath());
+				scriptParameters.append(":dockerDeploy ");
 			}
 		}
 
